@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Erdős 514(ii): total disk length of a superpolynomial escape path"
+  description: >-
+    For every transcendental entire function f, a single unit-speed escaping
+    path has superpolynomial function growth and total length in the open
+    radius-r disk little-o of every positive power of the circle maximum
+    M_f(r). The total length counts all visits, not merely the first exit.
+    This is a source-based formalization of the classical short-ascent route,
+    using finite holomorphic factorization, Hall angular selection, area-only
+    univalent radial length, sublevel simple connectivity from Tau Ceti, and
+    global arc-length assembly. No historical priority is claimed.
+  authors: ["Sven Hardy Benson"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Sven Hardy Benson"]
+classification:
+  arxiv: ["math.CV", "math.LO"]
+  msc2020: ["30D15", "30D20", "30C35", "68V15"]
+sources:
+  - title: "Erdős Problem #514, second question"
+    id: "https://www.erdosproblems.com/514"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/514"
+    relationship: "formalizes"
+    contributors:
+      - name: "Thomas Bloom"
+        role: "site maintainer"
+    note: >-
+      The source asks for a path-length estimate in terms of the maximum
+      modulus, without prescribing an exact asymptotic rate. This development
+      fixes the full-disk simultaneous little-o formulation.
+    author_endorsement: "not-contacted"
+  - title: "On the growth of subharmonic functions along paths"
+    authors: ["J. L. Lewis", "J. Rossi", "A. Weitsman"]
+    id: "https://doi.org/10.1007/BF02384375"
+    location: "Arkiv för Matematik 22 (1984), 69–77"
+    type: "article"
+    relationship: "adapts"
+    note: >-
+      Classical short-ascent strategy; the formalization specializes to entire
+      functions and uses finite canonical decomposition and a smooth conformal
+      area argument. It does not formalize the full general subharmonic
+      theorem.
+    author_endorsement: "n/a"
+  - title: "A note on an Erdős path problem for transcendental entire functions"
+    authors: ["Paweł Chojecki"]
+    id: "https://www.ulam.ai/research/erdos514.pdf"
+    type: "preprint"
+    relationship: "background"
+    note: >-
+      Discusses the first-exit length reading and earlier analytic results;
+      our total-disk length counts repeated visits.
+    author_endorsement: "not-contacted"
+  - title: "Real and Complex Analysis"
+    authors: ["Walter Rudin"]
+    location: "3rd edition, Theorem 13.11"
+    type: "book"
+    relationship: "background"
+    note: >-
+      Plane-domain no-holes characterization of simple connectivity, used
+      through Tau Ceti.
+    author_endorsement: "n/a"
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+    relationship: "builds-on"
+    note: "Pinned v4.36.0 release, Apache-2.0. Supplies the filled-hull criterion and compact component separation."
+  - id: "https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Analysis/HotSpots/Riemann.lean"
+    relationship: "adapts"
+    note: "Attributed Riemann mapping proof port; original Mathlib and OpenAI/math credits preserved in source."
+  - id: "https://github.com/hongjin-he/erdos-lean/tree/b932841ff3d80f369a5a9308b6b3e88a78dd37ee/ErdosLean/Erdos514"
+    relationship: "builds-on"
+    note: "Attributed part-(i) development used by the existing global radius machinery."
+status:
+  scope: >-
+    One unconditional theorem, with ordinary entire-function and transcendence
+    hypotheses. The same path works for all natural powers n and all positive
+    epsilon and delta. This answers Erdős 514(ii) as stated — an open-ended
+    question prescribing no exact rate — by the precise variant formalized in
+    FormalConjectures as erdos_514.variants.length_bound (big-O in M(r)^ε),
+    strengthened here to little-o (for every δ > 0, eventually the length is
+    at most δ * M(r)^ε; take C = 1 to recover the big-O form). The
+    path/length/maximum-modulus definitions are the same constructions as
+    Formal Conjectures Problem 1115 (eVariationOn unit speed, volume-of-visit
+    -set length, iSup maximum modulus). The full general Lewis–Rossi–Weitsman
+    subharmonic theorem and 514(iii) are NOT part of this registration. No
+    novelty is claimed: this is a formalization of Lewis–Rossi–Weitsman 1984.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["ChatGPT", "Claude"]
+      framework: "Maintainer-directed AI-assisted Lean development"
+      tool_setup: "Lean 4, Mathlib, Tau Ceti, GitHub CI, proof repair, Comparator and axiom audits"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine and hosted CI"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: "AI systems materially contributed to the research, source implementation, debugging and integration; no independent human referee review is claimed."
+fidelity:
+  divergences: >-
+    The second question is open-ended. The selected precise answer is total
+    arclength inside the open disk, including every return, asymptotically
+    little-o of M_f(r)^epsilon for every epsilon>0. Continuous real-parameter
+    escape and exact variation on all nonnegative compact intervals express
+    the unit-speed condition. The result is specialized to transcendental
+    entire functions rather than general subharmonic functions. The proved
+    theorem implies FormalConjectures' erdos_514.variants.length_bound with
+    C = 1, and is strictly stronger (little-o rather than big-O). The
+    Challenge statement's definitions are verbatim the constructions of the
+    proof chain's PathLength/Defs modules, so the Solution proof term
+    type-checks against the independently transcribed statement by
+    definitional equality.
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    Source chain verified in Svyable/erdos-514 at main cf5ab59 (2026-12-08):
+    Tau Ceti L15 package and closed 514(ii) chain audit green, axiom audit
+    run 47960664087 (standard axioms only), independent length replay green
+    on pull requests (most recent 451f3a1, 2026-12-08). The earlier cited
+    replay run 47998887635 was CANCELLED and is not relied on. This
+    repository's own CI is green on the submitted snapshot's code: build,
+    axiom audit, and Comparator replay all SUCCESS in runs 48202046036 and
+    48202038962 on head e822542 (2026-12-09); the submitted snapshot differs
+    from e822542 only in these review notes. Axiom audit: length_variant
+    depends on [propext, Classical.choice, Quot.sound] only (no sorryAx);
+    0 sorry in the Solution path (the only sorry is the Challenge statement,
+    by design).
+alignment:
+  namespace: "Erdos514.LengthPublication"
+  statements:
+    - source: "Erdős 514(ii), total-disk simultaneous little-o length variant"
+      lean: "Erdos514.LengthPublication.length_variant"
+      module: "Challenge"
+      status: "proved"
+      note: >-
+        One unit-speed escaping path per transcendental entire function, with
+        superpolynomial growth and total disk length little-o of every
+        positive power of the maximum modulus. Implies
+        FormalConjectures' erdos_514.variants.length_bound with C = 1.
+acknowledgements: "Paul Erdős, Lewis, Rossi, Weitsman, Boas, Hayman, Paweł Chojecki, HongJin HE, Thomas Bloom, Tau Ceti contributors, Mathlib contributors, OpenAI/math, and the Lean community."
