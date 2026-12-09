@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [submission/514ii]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  license:
+    name: Check metadata and Apache licence default
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
+        with:
+          ruby-version: "3.3.12"
+          bundler-cache: true
+      - name: Test the metadata validator
+        run: ruby test/validate_formalization_test.rb
+      - name: Check the canonical template sentinel surface
+        if: github.repository == 'PalomarRegistry/PalomarTemplate'
+        run: ruby scripts/validate-formalization.rb --expect-template
+      - name: Reject retained template values in a derived repository
+        if: github.repository != 'PalomarRegistry/PalomarTemplate'
+        run: ruby scripts/validate-formalization.rb
+      - name: Detect the repository licence
+        run: |
+          bundle exec licensee detect LICENSE --json --no-packages --no-readme > "$RUNNER_TEMP/license.json"
+          ruby -rjson -e '
+            report = JSON.parse(File.read(ARGV.fetch(0)))
+            identifiers = report.fetch("licenses").map { |item| item.fetch("spdx_id") }
+            abort "LICENSE is not detected exactly as Apache-2.0" unless identifiers == ["Apache-2.0"]
+          ' "$RUNNER_TEMP/license.json"
+
+  submission-link:
+    name: Check where the README sends a submitter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the submission form the README names
+        # Require the current destination as well as rejecting the retired one;
+        # a missing or misspelt link would pass a negative-only check. Limit the
+        # rejection to Palomar's form because other issue trackers are valid.
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+
+          form = "https://submit.palomar-registry.org/"
+          retired = re.compile(r"PalomarSubmission/issues/new")
+          failed = False
+          if form not in pathlib.Path("README.md").read_text():
+              print(f"README.md: does not send a submitter to {form}")
+              failed = True
+          for document in sorted(pathlib.Path(".").rglob("*.md")):
+              if ".lake" in document.parts:
+                  continue
+              for number, line in enumerate(document.read_text().splitlines(), 1):
+                  if retired.search(line):
+                      print(f"{document}:{number}: that submission form was deleted; submissions go to {form}")
+                      failed = True
+          raise SystemExit(failed)
+          PY
+
+  build:
+    name: Build with Lean
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements before builds
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Fetch Tau Ceti build mappings, build the closed chain, check axioms
+        run: |
+          set -o pipefail
+          export LAKE_CONFIG=$PWD/lake-cache-config.toml
+          lake cache get --service tauceti --repo TauCetiProject/TauCeti --package TauCeti --mappings-only
+          lake build
+          lake env lean Audit.lean | tee audit.txt
+          lake env lean Solution.lean | tee solution-axioms.txt
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path('audit.txt').read_text()
+          groups = re.findall(r'depends on axioms: \[(.*?)\]', s, flags=re.S)
+          assert len(groups) == 3, s
+          for group in groups:
+              assert set(x.strip() for x in group.split(',') if x.strip()) <= {'propext', 'Classical.choice', 'Quot.sound'}, group
+          a = pathlib.Path('solution-axioms.txt').read_text()
+          assert "declaration uses 'sorry'" not in a, a
+          PY
+          if grep -rnE '\bsorry\b|\badmit\b|^axiom ' --include='*.lean' Erdos514 TauL15.lean TauL15End.lean Solution.lean Audit.lean; then
+            echo "SORRY/admit/axiom found in the Solution path"; exit 1
+          fi
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+
+  comparator:
+    name: Check statement against solution
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements before builds
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Install bubblewrap for lake comparator's sandbox
+        # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor,
+        # which `bwrap` needs for the sandbox; the runner is disposable.
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Fetch Tau Ceti build mappings for the comparator run
+        run: |
+          export LAKE_CONFIG=$PWD/lake-cache-config.toml
+          lake cache get --service tauceti --repo TauCetiProject/TauCeti --package TauCeti --mappings-only
+      - name: Run the toolchain's lake comparator
+        run: ./scripts/verify-comparator.sh
