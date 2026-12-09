@@ -43,11 +43,13 @@ The proof chain was developed in
   solution) is `Erdos514/CardinalSolution.lean` here, with its two importers
   updated, so that this repository's `Solution.lean` can hold the 514(ii)
   proof under the standard Palomar layout. Its content is unchanged.
-- **Challenge/Solution split:** `Challenge.lean` inlines the five definitions
-  from the experiment's `LengthStatement.lean` verbatim (Mathlib-only) with the
-  statement admitted; `Solution.lean` proves it by the closed chain. The
-  experiment's `LengthStatement.lean` / `LengthSolution.lean` are not carried
-  over.
+- **Challenge/Solution split:** `Statement.lean` carries the five definitions
+  from the experiment's `LengthStatement.lean` verbatim (Mathlib-only);
+  `Challenge.lean` states the theorem (admitted, by design) and `Solution.lean`
+  proves it by the closed chain. `Solution.lean` imports `Statement.lean`,
+  not `Challenge.lean`, so the two `length_variant` declarations do not clash.
+  The experiment's `LengthStatement.lean` / `LengthSolution.lean` are not
+  carried over.
 
 The Tau Ceti dependency is pinned to the v4.36.0 release commit
 `d91980bdc255e6e50506be147ad9bcb88eb9fcc0` in `lake-manifest.json`. Toolchain:
