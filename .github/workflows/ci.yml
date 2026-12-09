@@ -110,6 +110,26 @@ jobs:
           fi
           test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
 
+      - name: Palomar gate — compile Challenge.lean standalone (no repo-local imports)
+        # Replicates Palomar's canonical-challenge build: `lean -o
+        # Challenge.olean` with a search path of the toolchain lib plus the
+        # dependency packages ONLY. Submission 57ea842 failed mechanical
+        # verification (run 48216040374) because Challenge.lean imported the
+        # sibling module Statement, which the standalone build cannot
+        # resolve. The repo's own .lake/build/lib is deliberately absent
+        # here, so a sibling import fails exactly as it fails at Palomar.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/palomar-canonical-check"
+          LEAN_PATH="$(ls -d .lake/packages/*/.lake/build/lib/lean 2>/dev/null | paste -sd: -)"
+          test -n "$LEAN_PATH"
+          echo "Standalone Challenge.lean compile, LEAN_PATH=$LEAN_PATH"
+          LEAN_PATH="$LEAN_PATH" lean -o "$RUNNER_TEMP/palomar-canonical-check/Challenge.olean" Challenge.lean
+          if grep -qE '^ *(public )?import +(Statement|Challenge|Solution|TauL15|TauL15End|DirectProof|Erdos514)( |\.|$)' Challenge.lean; then
+            echo "Challenge.lean imports a repo-local module — Palomar's canonical build cannot resolve it"
+            exit 1
+          fi
+
   comparator:
     name: Check statement against solution
     runs-on: ubuntu-latest
