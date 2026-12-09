@@ -1,5 +1,6 @@
 module
 
+public import Mathlib
 public import TauCeti.Analysis.Complex.Conformal.SimplyConnected
 public import TauCeti.Topology.ConnectedComponents
 
