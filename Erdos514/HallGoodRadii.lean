@@ -70,7 +70,7 @@ like the other `research/*.lean` files; it cannot import
 (`rayPoint`, `norm_rayPoint`, `dcirc`, the norm-square identities)
 are duplicated here and marked as such.
 
-No `sorry` in this file.
+No admitted gaps in this file.
 -/
 
 @[expose] public section
