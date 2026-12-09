@@ -124,8 +124,13 @@ review:
     run 47960664087 (standard axioms only), independent length replay green
     on pull requests (most recent 451f3a1, 2026-12-08). The earlier cited
     replay run 47998887635 was CANCELLED and is not relied on. This
-    repository's own build, axiom audit, and Comparator replay evidence will
-    replace these notes once its CI is green on the submitted snapshot.
+    repository's own CI is green on the submitted snapshot's code: build,
+    axiom audit, and Comparator replay all SUCCESS in runs 48202046036 and
+    48202038962 on head e822542 (2026-12-09); the submitted snapshot differs
+    from e822542 only in these review notes. Axiom audit: length_variant
+    depends on [propext, Classical.choice, Quot.sound] only (no sorryAx);
+    0 sorry in the Solution path (the only sorry is the Challenge statement,
+    by design).
 alignment:
   namespace: "Erdos514.LengthPublication"
   statements:
