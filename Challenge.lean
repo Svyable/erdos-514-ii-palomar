@@ -14,9 +14,12 @@ the ones in `Statement.lean`, which `Solution.lean` imports; the theorem
 statement is byte-identical to the previous submission.
 
 See `Statement.lean` for the statement-match discussion: part (ii) as Erdős
-stated it is open-ended (no exact rate prescribed); the statement below is the
-precise `FormalConjectures` variant `erdos_514.variants.length_bound`,
-strengthened from big-O to little-o by the proof.
+stated it is open-ended (no exact rate prescribed); the statement below uses
+the simultaneous little-o form of the `FormalConjectures` variant
+`erdos_514.variants.length_bound` (simultaneous big-O). They are equivalent
+when one path works for every positive exponent: little-o implies big-O by
+taking `δ = 1`; big-O at `ε/2` implies little-o at `ε` because the maximum
+modulus tends to infinity. No stronger asymptotic rate is claimed.
 -/
 
 @[expose] public section
@@ -49,8 +52,10 @@ noncomputable def TotalDiskLength (γ : ℝ → ℂ) (r : ℝ) : ℝ≥0∞ :=
 /-- **Erdős 514(ii)** (length variant): for every transcendental entire function
 there is a single unit-speed escaping path with superpolynomial growth whose
 total disk length is little-o of every positive power of the maximum modulus.
-This is the `FormalConjectures` variant `erdos_514.variants.length_bound`,
-strengthened from big-O to little-o. -/
+This is equivalent to the simultaneous big-O formulation of the
+`FormalConjectures` variant `erdos_514.variants.length_bound` for one path
+and all positive exponents (use `ε/2` and maximum-modulus divergence for
+the big-O-to-little-o direction). -/
 def LengthStatement : Prop :=
   ∀ f : ℂ → ℂ, Differentiable ℂ f → Transcendental ℂ[X] f →
     ∃ γ : ℝ → ℂ, UnitSpeed γ ∧ Escape γ ∧
