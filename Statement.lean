@@ -23,9 +23,11 @@ statement below is the precise variant formalized in
 `FormalConjectures` (`erdos_514.variants.length_bound`, Sven's PR #8514): one
 unit-speed escaping path, with superpolynomial growth, whose total length inside
 the open disk of radius `r` — counting every return, not merely the first exit —
-is `O(M(r)^ε)` for each `ε > 0`. The proof in `Solution.lean` gives the strictly
-stronger little-o form: for every `δ > 0`, eventually the length is at most
-`δ * M(r)^ε` (take `C = 1` to recover the `O`-form). The path, length, and
+is `O(M(r)^ε)` for each `ε > 0`. The theorem uses the equivalent simultaneous
+little-o form: for every `δ > 0`, eventually the length is at most
+`δ * M(r)^ε`. Little-o gives big-O by taking `δ = 1`; conversely, the same
+path's big-O bound at `ε/2` gives little-o at `ε`, since `M_f(r) → ∞`.
+The path, length, and
 maximum-modulus conventions are the same constructions as Formal Conjectures
 Problem 1115 (`eVariationOn` unit speed, volume-of-visit-set length, `iSup`
 maximum modulus).
@@ -64,8 +66,9 @@ noncomputable def TotalDiskLength (γ : ℝ → ℂ) (r : ℝ) : ℝ≥0∞ :=
 /-- **Erdős 514(ii)** (length variant): for every transcendental entire function
 there is a single unit-speed escaping path with superpolynomial growth whose
 total disk length is little-o of every positive power of the maximum modulus.
-This is the `FormalConjectures` variant `erdos_514.variants.length_bound`,
-strengthened from big-O to little-o. -/
+This is the equivalent simultaneous little-o formulation of
+`FormalConjectures` variant `erdos_514.variants.length_bound` (simultaneous
+big-O on one path for every positive exponent). -/
 def LengthStatement : Prop :=
   ∀ f : ℂ → ℂ, Differentiable ℂ f → Transcendental ℂ[X] f →
     ∃ γ : ℝ → ℂ, UnitSpeed γ ∧ Escape γ ∧
