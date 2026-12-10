@@ -125,9 +125,16 @@ review:
     on pull requests (most recent 451f3a1, 2026-12-08). The earlier cited
     replay run 47998887635 was CANCELLED and is not relied on. This
     repository's own CI is green on the submitted snapshot's code: build,
-    axiom audit, and Comparator replay all SUCCESS in runs 48202046036 and
-    48202038962 on head e822542 (2026-12-09); the submitted snapshot differs
-    from e822542 only in these review notes. Axiom audit: length_variant
+    axiom audit, Comparator replay, and the new standalone-Challenge gate
+    all SUCCESS in run 48430721273 on head ec4de27 (2026-12-09). The
+    previous submission 57ea842 failed Palomar mechanical verification
+    (run 48216040374) because Challenge.lean imported the sibling module
+    Statement, which Palomar's canonical standalone build cannot resolve;
+    this snapshot makes Challenge.lean self-contained by inlining the five
+    definitions verbatim (theorem statement byte-identical), and CI now
+    replicates the canonical build so the failure cannot recur silently.
+    The submitted snapshot differs from ec4de27 only in these review notes.
+    Axiom audit: length_variant
     depends on [propext, Classical.choice, Quot.sound] only (no sorryAx);
     0 sorry in the Solution path (the only sorry is the Challenge statement,
     by design).
