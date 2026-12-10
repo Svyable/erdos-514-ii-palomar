@@ -140,9 +140,12 @@ review:
     replicates the canonical build so the failure cannot recur silently.
     Palomar then mechanically verified commit aa6bc7e45ad0497a6bd27fb93400e7d7ce9530a7
     (run 48435877059), but its automated editorial review requested a
-    correction of the simultaneous little-o/big-O equivalence prose. This
-    revision updates README.md and formalization.yaml descriptions only;
-    Lean statements, proofs, dependencies, and comparator.json are unchanged.
+    correction of the simultaneous little-o/big-O equivalence prose. The
+    first correction updated README.md and formalization.yaml. Palomar's next
+    automated review (run 48485372992) flagged the same outdated wording in
+    Challenge.lean; the current revision fixes both Challenge doc passages
+    and matching Statement.lean commentary. Lean declarations, theorem types,
+    proofs, dependencies, and comparator.json remain unchanged.
     Axiom audit: length_variant
     depends on [propext, Classical.choice, Quot.sound] only (no sorryAx);
     0 sorry in the Solution path (the only sorry is the Challenge statement,
