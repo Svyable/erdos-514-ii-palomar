@@ -22,9 +22,12 @@ Erdős 514(ii) as stated on [erdosproblems.com/514](https://www.erdosproblems.co
 is open-ended: it asks whether the length of the path can be estimated in terms
 of `M(r)`, without prescribing an exact asymptotic rate. This entry answers it
 by the precise variant formalized in FormalConjectures as
-`erdos_514.variants.length_bound` (big-O in `M(r)^ε`), strengthened here to
-little-o (take `C = 1` to recover the big-O form). The path, length, and
-maximum-modulus definitions are the same constructions as Formal Conjectures
+`erdos_514.variants.length_bound` (simultaneous big-O in `M(r)^ε`).
+This theorem states the simultaneous little-o form, **equivalent** when the
+same path works for every positive exponent. Little-o gives big-O by taking
+`δ = 1`. Conversely, big-O at exponent `ε/2` gives little-o at exponent
+`ε` on the same path because `M_f(r) → ∞`. No extra asymptotic strength is
+claimed. The path, length, and maximum-modulus definitions are the same constructions as Formal Conjectures
 Problem 1115 (`eVariationOn` unit speed, volume-of-visit-set length, `iSup`
 maximum modulus), so the proved theorem implies the FormalConjectures variant
 directly. The full general Lewis–Rossi–Weitsman subharmonic theorem and
