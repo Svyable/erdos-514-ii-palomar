@@ -1,6 +1,6 @@
 name = "Erdos514II"
 version = "0.1.0"
-defaultTargets = ["Erdos514", "DirectProof", "TauL15", "TauL15End", "Statement", "Challenge", "Solution"]
+defaultTargets = ["Erdos514", "DirectProof", "TauL15", "TauL15End", "Statement", "Challenge", "Solution", "EnvelopeForward"]
 
 [leanOptions]
 autoImplicit = false
@@ -31,3 +31,6 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "EnvelopeForward"
