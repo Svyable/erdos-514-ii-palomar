@@ -1,4 +1,6 @@
-import Solution
+module
+
+public import Solution
 
 /-!
 # Universal power-lower-bounded length envelopes
@@ -7,6 +9,8 @@ Erdos514/PathLength.lean to the registered statement's definitions.
 The final corollary composes the adapter with the registered proof.
 This file does not address the converse.
 -/
+
+@[expose] public section
 
 open Filter Set MeasureTheory Polynomial
 open scoped ENNReal Topology
