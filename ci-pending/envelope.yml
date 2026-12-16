@@ -1,0 +1,46 @@
+name: Envelope classification
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  envelope:
+    name: Build envelope modules and audit axioms
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements before builds
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build EnvelopeWindows, EnvelopeForward, EnvelopeClassification and audit axioms
+        run: |
+          set -o pipefail
+          export LAKE_CONFIG=$PWD/lake-cache-config.toml
+          lake cache get --service tauceti --repo TauCetiProject/TauCeti --package TauCeti --mappings-only
+          lake build EnvelopeWindows EnvelopeForward EnvelopeClassification
+          lake env lean EnvelopeClassification.lean | tee envelope-axioms.txt
+          lake env lean EnvelopeForward.lean | tee forward-axioms.txt
+          python3 - <<'PY'
+          import pathlib, re
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name, expected in (('envelope-axioms.txt', 10), ('forward-axioms.txt', 2)):
+              s = pathlib.Path(name).read_text()
+              assert "declaration uses 'sorry'" not in s, s
+              groups = re.findall(r'depends on axioms: \[(.*?)\]', s, flags=re.S)
+              assert len(groups) == expected, (name, len(groups), s)
+              for g in groups:
+                  assert set(x.strip() for x in g.split(',') if x.strip()) <= allowed, g
+          print('axiom audit ok')
+          PY
+          if grep -nE '\bsorry\b|\badmit\b|^axiom ' EnvelopeWindows.lean EnvelopeForward.lean EnvelopeClassification.lean; then
+            echo "sorry/admit/axiom found in envelope modules"; exit 1
+          fi
