@@ -1,6 +1,6 @@
 name = "Erdos514II"
 version = "0.1.0"
-defaultTargets = ["Erdos514", "DirectProof", "TauL15", "TauL15End", "Statement", "Challenge", "Solution", "EnvelopeForward"]
+defaultTargets = ["Erdos514", "DirectProof", "TauL15", "TauL15End", "Statement", "Challenge", "Solution", "EnvelopeForward", "EnvelopeWindows", "EnvelopeClassification"]
 
 [leanOptions]
 autoImplicit = false
@@ -34,3 +34,9 @@ name = "Solution"
 
 [[lean_lib]]
 name = "EnvelopeForward"
+
+[[lean_lib]]
+name = "EnvelopeWindows"
+
+[[lean_lib]]
+name = "EnvelopeClassification"
