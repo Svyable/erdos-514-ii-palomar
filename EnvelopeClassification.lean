@@ -33,6 +33,15 @@ paths and for little-o menus on escaping superpolynomial paths. The upper bound 
 step envelopes `stepEnvelope`; the lower bound builds one window function defeating every
 member of a smaller menu.
 
+**Theorem C** (`theoremC`), the dual of Theorem B. The least size of a family of transcendental
+entire functions with no common positive weak envelope equals the bounding number `𝔟`, again
+both for big-O and for little-o bounds. Below `𝔟`, the threshold sequences of the members
+(`exists_stepThreshold`) have one eventual bound `D`, and `stepEnvelope D` serves them all. At
+`𝔟`, the window functions (`not_bigOEnvelope_window`) of an unbounded family defeat every weak
+envelope. In the language of Galois–Tukey connections, Theorems B and C say that the relation
+"`H` is an envelope for `f`" between transcendental entire functions and weak envelopes has
+the same norm and dual norm as eventual domination on `ℕ → ℕ`.
+
 No novelty or priority is claimed; this formalizes arguments built on Lewis–Rossi–Weitsman
 (1984) and the registered entry above.
 -/
@@ -102,6 +111,48 @@ noncomputable def minimumWeakMenuCardinal : Cardinal.{0} :=
 
 noncomputable def minimumWeakMenuCardinalLittleO : Cardinal.{0} :=
   sInf weakMenuSizesLittleO
+
+/-! ### Definitions for Theorem C (the dual of Theorem B) -/
+
+/-- `H` is a big-O length envelope for `f`: some arc-length path `γ` and constant `C` give
+`L_γ(r) ≤ C · H(M_f(r))` eventually. This is the per-function body of `UniversalMenuBigO`. -/
+def BigOEnvelope (H : ℝ → ℝ) (f : ℂ → ℂ) : Prop :=
+  ∃ γ : ℝ → ℂ, UnitSpeed γ ∧ ∃ C : ℝ, ∀ᶠ r : ℝ in atTop,
+    TotalDiskLength γ r ≤ ENNReal.ofReal (C * H (CircleMaximum f r))
+
+/-- `H` is a little-o length envelope for `f` on one escaping superpolynomial unit-speed path.
+This is the per-function body of `UniversalMenuLittleO`. -/
+def LittleOEnvelope (H : ℝ → ℝ) (f : ℂ → ℂ) : Prop :=
+  ∃ γ : ℝ → ℂ, UnitSpeed γ ∧ Escape γ ∧
+    (∀ n : ℕ, Tendsto (fun t => ‖f (γ t) / γ t ^ n‖) atTop atTop) ∧
+    ∀ δ > (0 : ℝ), ∀ᶠ r : ℝ in atTop,
+      TotalDiskLength γ r ≤ ENNReal.ofReal (δ * H (CircleMaximum f r))
+
+/-- Sizes of unbounded families in `ℕ → ℕ`: no single function eventually bounds them all. -/
+def unboundedSizes : Set Cardinal.{0} :=
+  {c | ∃ B : c.out → ℕ → ℕ, ∀ D : ℕ → ℕ, ∃ i : c.out, ∃ᶠ n in atTop, D n < B i n}
+
+/-- The bounding number `𝔟`, built the same way as `minimumDominatingCardinal`. -/
+noncomputable def boundingNumber : Cardinal.{0} :=
+  sInf unboundedSizes
+
+/-- Sizes of families of transcendental entire functions with no common positive weak
+big-O envelope: every positive weak `H` fails for some member on every arc-length path. -/
+def noCommonWeakSizes : Set Cardinal.{0} :=
+  {c | ∃ F : c.out → ℂ → ℂ, (∀ i, Differentiable ℂ (F i) ∧ Transcendental ℂ[X] (F i)) ∧
+    ∀ H : ℝ → ℝ, EnvelopePositive H → ¬ PowerLowerBound H → ∃ i, ¬ BigOEnvelope H (F i)}
+
+/-- Sizes of families of transcendental entire functions with no common positive weak
+little-o envelope on escaping superpolynomial unit-speed paths. -/
+def noCommonWeakSizesLittleO : Set Cardinal.{0} :=
+  {c | ∃ F : c.out → ℂ → ℂ, (∀ i, Differentiable ℂ (F i) ∧ Transcendental ℂ[X] (F i)) ∧
+    ∀ H : ℝ → ℝ, EnvelopePositive H → ¬ PowerLowerBound H → ∃ i, ¬ LittleOEnvelope H (F i)}
+
+noncomputable def minimumNoCommonWeakCardinal : Cardinal.{0} :=
+  sInf noCommonWeakSizes
+
+noncomputable def minimumNoCommonWeakCardinalLittleO : Cardinal.{0} :=
+  sInf noCommonWeakSizesLittleO
 
 /-! ### Transcendence and maximum modulus of the window functions -/
 
@@ -347,13 +398,14 @@ theorem stepEnvelope_weak (h : ℕ → ℕ) : ¬ PowerLowerBound (stepEnvelope h
     nlinarith
   linarith
 
-/-- Upper bound of Theorem B: the step envelopes of a dominating family form a little-o
-universal menu. The per-function threshold comes from `length_variant` with exponent and
+/-- The per-function core of the upper bounds of Theorems B and C. Each transcendental entire
+`f` has a threshold sequence `h` such that the step envelope of any `D` eventually above `h`
+is a little-o envelope for `f`. The thresholds come from `length_variant` with exponent and
 constant `1/(n+1)`. -/
-theorem universalMenuLittleO_of_dominating {ι : Type} (D : ι → ℕ → ℕ)
-    (hD : ∀ g : ℕ → ℕ, ∃ i : ι, ∀ᶠ n in atTop, g n ≤ D i n) :
-    UniversalMenuLittleO (fun i => stepEnvelope (D i)) := by
-  intro f hf ht
+theorem exists_stepThreshold (f : ℂ → ℂ) (hf : Differentiable ℂ f)
+    (ht : Transcendental ℂ[X] f) :
+    ∃ h : ℕ → ℕ, ∀ D : ℕ → ℕ, (∀ᶠ n in atTop, h n ≤ D n) →
+      LittleOEnvelope (stepEnvelope D) f := by
   obtain ⟨γ, hspeed, hescape, hg, hb⟩ := length_variant f hf ht
   have hval : Tendsto (fun t => ‖f (γ t)‖) atTop atTop := by
     simpa only [pow_zero, div_one] using hg 0
@@ -362,20 +414,20 @@ theorem universalMenuLittleO_of_dominating {ι : Type} (D : ι → ℕ → ℕ)
       ENNReal.ofReal (1 / ((n : ℝ) + 1) * CircleMaximum f r ^ (1 / ((n : ℝ) + 1))) :=
     fun n => eventually_atTop.1 (hb _ (by positivity) _ (by positivity))
   choose ρ hρ using hthr
-  obtain ⟨i, hi⟩ := hD (fun n => ⌈CircleMaximum f (max (ρ n) 1)⌉₊ + 1)
-  refine ⟨i, γ, hspeed, hescape, hg, fun δ hδ => ?_⟩
+  refine ⟨fun n => ⌈CircleMaximum f (max (ρ n) 1)⌉₊ + 1, fun D hi => ?_⟩
+  refine ⟨γ, hspeed, hescape, hg, fun δ hδ => ?_⟩
   obtain ⟨N0, hN0⟩ := eventually_atTop.1 hi
   obtain ⟨N1, hN1⟩ := exists_nat_gt (1 / δ)
-  filter_upwards [((tendsto_stepIndex (D i)).comp hM).eventually_ge_atTop (max (max N0 N1) 1),
+  filter_upwards [((tendsto_stepIndex D).comp hM).eventually_ge_atTop (max (max N0 N1) 1),
     eventually_ge_atTop (1 : ℝ)] with r hk hr1
-  have hk' : max (max N0 N1) 1 ≤ stepIndex (D i) (CircleMaximum f r) := hk
-  set k := stepIndex (D i) (CircleMaximum f r) with hkdef
+  have hk' : max (max N0 N1) 1 ≤ stepIndex D (CircleMaximum f r) := hk
+  set k := stepIndex D (CircleMaximum f r) with hkdef
   have hkN0 : N0 ≤ k := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hk'
   have hkN1 : N1 ≤ k := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hk'
   have hk1 : 1 ≤ k := le_trans (le_max_right _ _) hk'
   have hk0 : k ≠ 0 := by omega
   have hM0 := circleMaximum_nonneg f r
-  have hspec : D i k ≤ ⌊CircleMaximum f r⌋₊ := stepIndex_spec (D i) (CircleMaximum f r) hk0
+  have hspec : D k ≤ ⌊CircleMaximum f r⌋₊ := stepIndex_spec D (CircleMaximum f r) hk0
   have hq := hN0 k hkN0
   have hlt : CircleMaximum f (max (ρ k) 1) < CircleMaximum f r := by
     have h1 : ((⌈CircleMaximum f (max (ρ k) 1)⌉₊ + 1 : ℕ) : ℝ) ≤ CircleMaximum f r :=
@@ -398,6 +450,16 @@ theorem universalMenuLittleO_of_dominating {ι : Type} (D : ι → ℕ → ℕ)
     δ * CircleMaximum f r ^ (1 / ((k : ℝ) + 1))
   exact mul_le_mul_of_nonneg_right hδk (Real.rpow_nonneg hM0 _)
 
+/-- Upper bound of Theorem B: the step envelopes of a dominating family form a little-o
+universal menu. -/
+theorem universalMenuLittleO_of_dominating {ι : Type} (D : ι → ℕ → ℕ)
+    (hD : ∀ g : ℕ → ℕ, ∃ i : ι, ∀ᶠ n in atTop, g n ≤ D i n) :
+    UniversalMenuLittleO (fun i => stepEnvelope (D i)) := by
+  intro f hf ht
+  obtain ⟨h, hh⟩ := exists_stepThreshold f hf ht
+  obtain ⟨i, hi⟩ := hD h
+  exact ⟨i, hh (D i) hi⟩
+
 theorem universalMenuBigO_of_littleO {ι : Type} {H : ι → ℝ → ℝ}
     (h : UniversalMenuLittleO H) : UniversalMenuBigO H := by
   intro f hf ht
@@ -405,6 +467,71 @@ theorem universalMenuBigO_of_littleO {ι : Type} {H : ι → ℝ → ℝ}
   exact ⟨i, γ, hs, 1, hδ 1 one_pos⟩
 
 /-! ### Theorem B: lower bound -/
+
+/-- The window radii of the lower bounds of Theorems B and C, built from a target sequence `g`:
+`R n ^ n = max (g n) (exp (2 n²))`. -/
+noncomputable def windowRadius (g : ℕ → ℕ) (n : ℕ) : ℝ :=
+  (max (g n : ℝ) (Real.exp (2 * (n : ℝ) ^ 2))) ^ (1 / (n : ℝ))
+
+theorem windowRadius_pos (g : ℕ → ℕ) (n : ℕ) : 0 < windowRadius g n :=
+  Real.rpow_pos_of_pos (lt_max_of_lt_right (Real.exp_pos _)) _
+
+/-- The core of the lower bounds of Theorems B and C. If `g` exceeds the ceilings of the
+weak-envelope witness points of `H` infinitely often, the window function of `g` defeats `H`
+on every arc-length path. -/
+theorem not_bigOEnvelope_window (g : ℕ → ℕ) {H : ℝ → ℝ} (hHp : EnvelopePositive H)
+    (hw : ¬ PowerLowerBound H) (hfreq : ∃ᶠ n in atTop, ⌈weakPoint H hw n⌉₊ < g n) :
+    ¬ BigOEnvelope H (entire (windowRadius g)) := by
+  rintro ⟨γ, hγ, C, hC⟩
+  set R : ℕ → ℝ := windowRadius g
+  have hmax : ∀ n : ℕ, 0 < max (g n : ℝ) (Real.exp (2 * (n : ℝ) ^ 2)) := fun n =>
+    lt_max_of_lt_right (Real.exp_pos _)
+  have hR : ∀ n, 0 < R n := fun n => Real.rpow_pos_of_pos (hmax n) _
+  have hRpow : ∀ n : ℕ, 1 ≤ n → R n ^ n = max (g n : ℝ) (Real.exp (2 * (n : ℝ) ^ 2)) := by
+    intro n hn
+    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+    show ((max (g n : ℝ) (Real.exp (2 * (n : ℝ) ^ 2))) ^ (1 / (n : ℝ))) ^ n = _
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (hmax n).le, one_div_mul_cancel hn0,
+      Real.rpow_one]
+  obtain ⟨ρ, hρ⟩ := eventually_atTop.1 hC
+  have hexp2 : Tendsto (fun n : ℕ => Real.exp (2 * (n : ℝ))) atTop atTop :=
+    Real.tendsto_exp_atTop.comp
+      (Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 2) tendsto_natCast_atTop_atTop)
+  have hexp1 : Tendsto (fun n : ℕ => Real.exp (n : ℝ) / 2) atTop atTop :=
+    Tendsto.atTop_div_const (by norm_num)
+      (Real.tendsto_exp_atTop.comp tendsto_natCast_atTop_atTop)
+  obtain ⟨n, hgn, hn, he2, he1⟩ := (hfreq.and_eventually ((eventually_ge_atTop 1).and
+    ((hexp2.eventually_ge_atTop (max ρ (2 * ‖γ 0‖))).and
+      (hexp1.eventually_gt_atTop (max C 0))))).exists
+  set x := weakPoint H hw n with hxdef
+  have hx0 : 0 < x := weakPoint_pos H hw n
+  obtain ⟨hxe, hHx⟩ := weakPoint_spec H hw hn
+  have hx1 : 1 ≤ x := le_trans (Real.one_le_exp (by positivity)) hxe
+  have hxR : x ≤ R n ^ n := by
+    rw [hRpow n hn]
+    have h1 : x ≤ (⌈x⌉₊ : ℝ) := Nat.le_ceil x
+    have h2 : (⌈x⌉₊ : ℝ) < g n := by exact_mod_cast hgn
+    exact le_trans (le_of_lt (lt_of_le_of_lt h1 h2)) (le_max_left _ _)
+  have hs1 := rpow_inv_le_seriesOrderIso_symm hR hn ⟨x, hx0⟩ hx1 hxR
+  have hs2 := exp_two_mul_le_seriesOrderIso_symm hR hn ⟨x, hx0⟩ hxR hxe
+  set s : ℝ := (((seriesOrderIso hR).symm ⟨x, hx0⟩ : Set.Ioi (0 : ℝ)) : ℝ) with hsdef
+  have hspos : 0 < s := ((seriesOrderIso hR).symm ⟨x, hx0⟩).2
+  have hHpos := hHp x hx0
+  have hratio := half_exp_le_ratio hn hxe hHpos hHx hs1
+    (le_trans (le_max_right _ _) (le_trans he2 hs2))
+  rw [le_div_iff₀ hHpos] at hratio
+  have hmid : max C 0 * H x < s - ‖γ 0‖ :=
+    lt_of_lt_of_le (mul_lt_mul_of_pos_right he1 hHpos) hratio
+  have hlt : C * H x < s - ‖γ 0‖ :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (le_max_left C 0) hHpos.le) hmid
+  have hpos' : 0 < s - ‖γ 0‖ :=
+    lt_of_le_of_lt (mul_nonneg (le_max_right C 0) hHpos.le) hmid
+  have hb := hρ s (le_trans (le_max_left _ _) (le_trans he2 hs2))
+  rw [circleMaximum_entire hR hspos.le, hsdef, series_seriesOrderIso_symm] at hb
+  have hL := radial_length_lower_bound hγ s
+  unfold TotalDiskLength at hb
+  have := lt_of_lt_of_le ((ENNReal.ofReal_lt_ofReal_iff hpos').2 hlt) hL
+  exact lt_irrefl _ (lt_of_le_of_lt hb this)
 
 /-- Lower bound of Theorem B. If a menu of positive weak envelopes is big-O universal, then
 the ceilings of its weak-envelope witness points form a dominating family indexed by the same
@@ -420,56 +547,9 @@ theorem dominating_of_universalMenuBigO {ι : Type} (H : ι → ℝ → ℝ)
     have h := not_exists.1 hg i
     rw [not_eventually] at h
     exact h.mono fun n hn => not_le.1 hn
-  let R : ℕ → ℝ := fun n => (max (g n : ℝ) (Real.exp (2 * (n : ℝ) ^ 2))) ^ (1 / (n : ℝ))
-  have hmax : ∀ n : ℕ, 0 < max (g n : ℝ) (Real.exp (2 * (n : ℝ) ^ 2)) := fun n =>
-    lt_max_of_lt_right (Real.exp_pos _)
-  have hR : ∀ n, 0 < R n := fun n => Real.rpow_pos_of_pos (hmax n) _
-  have hRpow : ∀ n : ℕ, 1 ≤ n → R n ^ n = max (g n : ℝ) (Real.exp (2 * (n : ℝ) ^ 2)) := by
-    intro n hn
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
-    show ((max (g n : ℝ) (Real.exp (2 * (n : ℝ) ^ 2))) ^ (1 / (n : ℝ))) ^ n = _
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (hmax n).le, one_div_mul_cancel hn0,
-      Real.rpow_one]
-  obtain ⟨i, γ, hγ, C, hC⟩ := hU (entire R) (differentiable_entire hR) (transcendental_entire hR)
-  obtain ⟨ρ, hρ⟩ := eventually_atTop.1 hC
-  have hexp2 : Tendsto (fun n : ℕ => Real.exp (2 * (n : ℝ))) atTop atTop :=
-    Real.tendsto_exp_atTop.comp
-      (Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 2) tendsto_natCast_atTop_atTop)
-  have hexp1 : Tendsto (fun n : ℕ => Real.exp (n : ℝ) / 2) atTop atTop :=
-    Tendsto.atTop_div_const (by norm_num)
-      (Real.tendsto_exp_atTop.comp tendsto_natCast_atTop_atTop)
-  obtain ⟨n, hgn, hn, he2, he1⟩ := ((hfreq i).and_eventually ((eventually_ge_atTop 1).and
-    ((hexp2.eventually_ge_atTop (max ρ (2 * ‖γ 0‖))).and
-      (hexp1.eventually_gt_atTop (max C 0))))).exists
-  set x := weakPoint (H i) (hw i) n with hxdef
-  have hx0 : 0 < x := weakPoint_pos (H i) (hw i) n
-  obtain ⟨hxe, hHx⟩ := weakPoint_spec (H i) (hw i) hn
-  have hx1 : 1 ≤ x := le_trans (Real.one_le_exp (by positivity)) hxe
-  have hxR : x ≤ R n ^ n := by
-    rw [hRpow n hn]
-    have h1 : x ≤ (⌈x⌉₊ : ℝ) := Nat.le_ceil x
-    have h2 : (⌈x⌉₊ : ℝ) < g n := by exact_mod_cast hgn
-    exact le_trans (le_of_lt (lt_of_le_of_lt h1 h2)) (le_max_left _ _)
-  have hs1 := rpow_inv_le_seriesOrderIso_symm hR hn ⟨x, hx0⟩ hx1 hxR
-  have hs2 := exp_two_mul_le_seriesOrderIso_symm hR hn ⟨x, hx0⟩ hxR hxe
-  set s : ℝ := (((seriesOrderIso hR).symm ⟨x, hx0⟩ : Set.Ioi (0 : ℝ)) : ℝ) with hsdef
-  have hspos : 0 < s := ((seriesOrderIso hR).symm ⟨x, hx0⟩).2
-  have hHpos := hpos i x hx0
-  have hratio := half_exp_le_ratio hn hxe hHpos hHx hs1
-    (le_trans (le_max_right _ _) (le_trans he2 hs2))
-  rw [le_div_iff₀ hHpos] at hratio
-  have hmid : max C 0 * H i x < s - ‖γ 0‖ :=
-    lt_of_lt_of_le (mul_lt_mul_of_pos_right he1 hHpos) hratio
-  have hlt : C * H i x < s - ‖γ 0‖ :=
-    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (le_max_left C 0) hHpos.le) hmid
-  have hpos' : 0 < s - ‖γ 0‖ :=
-    lt_of_le_of_lt (mul_nonneg (le_max_right C 0) hHpos.le) hmid
-  have hb := hρ s (le_trans (le_max_left _ _) (le_trans he2 hs2))
-  rw [circleMaximum_entire hR hspos.le, hsdef, series_seriesOrderIso_symm] at hb
-  have hL := radial_length_lower_bound hγ s
-  unfold TotalDiskLength at hb
-  have := lt_of_lt_of_le ((ENNReal.ofReal_lt_ofReal_iff hpos').2 hlt) hL
-  exact lt_irrefl _ (lt_of_le_of_lt hb this)
+  obtain ⟨i, hi⟩ := hU (entire (windowRadius g)) (differentiable_entire (windowRadius_pos g))
+    (transcendental_entire (windowRadius_pos g))
+  exact not_bigOEnvelope_window g (hpos i) (hw i) (hfreq i) hi
 
 /-! ### Theorem B -/
 
@@ -509,6 +589,71 @@ theorem theoremB :
   have h3 : minimumWeakMenuCardinalLittleO ≤ minimumDominatingCardinal := csInf_le' hmemO
   exact ⟨le_antisymm (h2.trans h3) h1, le_antisymm h3 (h1.trans h2)⟩
 
+/-! ### Theorem C: the dual of Theorem B -/
+
+theorem bigOEnvelope_of_littleOEnvelope {H : ℝ → ℝ} {f : ℂ → ℂ} (h : LittleOEnvelope H f) :
+    BigOEnvelope H f := by
+  obtain ⟨γ, hs, -, -, hδ⟩ := h
+  exact ⟨γ, hs, 1, hδ 1 one_pos⟩
+
+theorem unboundedSizes_nonempty : unboundedSizes.Nonempty := by
+  let e : (Cardinal.mk (ℕ → ℕ)).out ≃ (ℕ → ℕ) :=
+    Classical.choice (Cardinal.eq.1 (Cardinal.mk_out (Cardinal.mk (ℕ → ℕ))))
+  refine ⟨Cardinal.mk (ℕ → ℕ), e, fun D => ⟨e.symm (fun n => D n + 1), ?_⟩⟩
+  exact Frequently.of_forall fun n => by simp
+
+/-- At the bounding number: the window functions of an unbounded family of size `𝔟` have no
+common positive weak big-O envelope. A weak `H` gives the sequence `⌈weakPoint H n⌉`, some
+member of the family exceeds it infinitely often, and that member's window defeats `H`. -/
+theorem boundingNumber_mem_noCommonWeakSizes : boundingNumber ∈ noCommonWeakSizes := by
+  obtain ⟨B, hB⟩ : boundingNumber ∈ unboundedSizes := csInf_mem unboundedSizes_nonempty
+  refine ⟨fun i => entire (windowRadius (B i)), fun i =>
+    ⟨differentiable_entire (windowRadius_pos _), transcendental_entire (windowRadius_pos _)⟩,
+    fun H hHp hw => ?_⟩
+  obtain ⟨i, hi⟩ := hB (fun n => ⌈weakPoint H hw n⌉₊)
+  exact ⟨i, not_bigOEnvelope_window (B i) hHp hw hi⟩
+
+/-- Below the bounding number: every family of transcendental entire functions with no common
+positive weak little-o envelope has size at least `𝔟`. The threshold sequences of the members
+from `exists_stepThreshold` form an unbounded family, since a bound `D` for them would make
+`stepEnvelope D` a common positive weak little-o envelope. -/
+theorem mem_unboundedSizes_of_noCommonWeakLittleO {c : Cardinal.{0}}
+    (hc : c ∈ noCommonWeakSizesLittleO) : c ∈ unboundedSizes := by
+  obtain ⟨F, hF, hno⟩ := hc
+  choose h hh using fun i => exists_stepThreshold (F i) (hF i).1 (hF i).2
+  refine ⟨h, fun D => ?_⟩
+  by_contra hD
+  obtain ⟨i, hi⟩ := hno (stepEnvelope D) (stepEnvelope_pos D) (stepEnvelope_weak D)
+  refine hi (hh i D ?_)
+  have h' := not_exists.1 hD i
+  rw [not_frequently] at h'
+  exact h'.mono fun n hn => not_lt.1 hn
+
+/-- **Theorem C** (bounding-number threshold for common weak envelopes; the dual of
+Theorem B). The least size of a family of transcendental entire functions with no common
+positive weak envelope is the bounding number `𝔟`, both for big-O bounds on arbitrary
+arc-length paths and for little-o bounds on escaping superpolynomial unit-speed paths.
+
+The two halves reuse the two constructions of Theorem B: the step envelopes of
+`exists_stepThreshold` and the window functions of `not_bigOEnvelope_window`. -/
+theorem theoremC :
+    minimumNoCommonWeakCardinal = boundingNumber ∧
+      minimumNoCommonWeakCardinalLittleO = boundingNumber := by
+  have hmemB : boundingNumber ∈ noCommonWeakSizes := boundingNumber_mem_noCommonWeakSizes
+  have hsub : noCommonWeakSizes ⊆ noCommonWeakSizesLittleO := by
+    rintro c ⟨F, hF, hno⟩
+    refine ⟨F, hF, fun H hHp hw => ?_⟩
+    obtain ⟨i, hi⟩ := hno H hHp hw
+    exact ⟨i, fun h => hi (bigOEnvelope_of_littleOEnvelope h)⟩
+  have hlow : ∀ c ∈ noCommonWeakSizesLittleO, boundingNumber ≤ c := fun c hc =>
+    csInf_le' (mem_unboundedSizes_of_noCommonWeakLittleO hc)
+  have h1 : boundingNumber ≤ minimumNoCommonWeakCardinalLittleO :=
+    le_csInf ⟨_, hsub hmemB⟩ hlow
+  have h2 : minimumNoCommonWeakCardinalLittleO ≤ minimumNoCommonWeakCardinal :=
+    csInf_le_csInf (OrderBot.bddBelow _) ⟨_, hmemB⟩ hsub
+  have h3 : minimumNoCommonWeakCardinal ≤ boundingNumber := csInf_le' hmemB
+  exact ⟨le_antisymm h3 (h1.trans h2), le_antisymm (h2.trans h3) h1⟩
+
 end Erdos514.LengthPublication
 
 #print axioms Erdos514.LengthPublication.transcendental_entire
@@ -521,3 +666,6 @@ end Erdos514.LengthPublication
 #print axioms Erdos514.LengthPublication.dominating_of_universalMenuBigO
 #print axioms Erdos514.LengthPublication.exists_weakMenu_dominating
 #print axioms Erdos514.LengthPublication.theoremB
+#print axioms Erdos514.LengthPublication.exists_stepThreshold
+#print axioms Erdos514.LengthPublication.not_bigOEnvelope_window
+#print axioms Erdos514.LengthPublication.theoremC
