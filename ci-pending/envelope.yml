@@ -32,7 +32,7 @@ jobs:
           python3 - <<'PY'
           import pathlib, re
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
-          for name, expected in (('envelope-axioms.txt', 10), ('forward-axioms.txt', 2)):
+          for name, expected in (('envelope-axioms.txt', 13), ('forward-axioms.txt', 2)):
               s = pathlib.Path(name).read_text()
               assert "declaration uses 'sorry'" not in s, s
               groups = re.findall(r'depends on axioms: \[(.*?)\]', s, flags=re.S)
