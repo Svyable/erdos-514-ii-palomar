@@ -42,4 +42,30 @@ theorem envelope_coding :
   exact not_bigOEnvelope_window g hp hw (hn.mono fun n h => not_le.1 h) hB
 
 #print axioms envelope_coding
+/-- Both relations have the same four-map reduction to eventual domination.
+The subtype boundaries enforce admissibility of every transported witness. -/
+def EntireObject := {f : ℂ → ℂ // Differentiable ℂ f ∧ Transcendental ℂ[X] f}
+
+def WeakObject := {H : ℝ → ℝ // EnvelopePositive H ∧ ¬ PowerLowerBound H}
+
+theorem envelope_four_maps :
+    ∃ (T : EntireObject → ℕ → ℕ) (S : (ℕ → ℕ) → WeakObject)
+      (F : (ℕ → ℕ) → EntireObject) (W : WeakObject → ℕ → ℕ),
+      (∀ f D, (∀ᶠ n in atTop, T f n ≤ D n) →
+        LittleOEnvelope (S D).val f.val) ∧
+      (∀ g H, BigOEnvelope H.val (F g).val →
+        ∀ᶠ n in atTop, g n ≤ W H n) := by
+  obtain ⟨T, hT, hW⟩ := envelope_coding
+  refine ⟨fun f => T f.val,
+    fun D => ⟨stepEnvelope D, stepEnvelope_pos D, stepEnvelope_weak D⟩,
+    fun g => ⟨entire (windowRadius g), differentiable_entire (windowRadius_pos g),
+      transcendental_entire (windowRadius_pos g)⟩,
+    fun H n => ⌈weakPoint H.val H.property.2 n⌉₊, ?_, ?_⟩
+  · intro f D h
+    exact hT f.val f.property.1 f.property.2 D h
+  · intro g H h
+    exact hW g H.val H.property.1 H.property.2 h
+
+#print axioms envelope_four_maps
+
 end Erdos514.LengthPublication
