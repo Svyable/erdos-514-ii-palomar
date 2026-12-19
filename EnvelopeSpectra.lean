@@ -93,4 +93,16 @@ theorem envelope_cardinal_spectra :
 
 #print axioms envelope_cardinal_spectra
 
+/-- The original cardinal conclusions now follow by rewriting the spectra. -/
+theorem theoremBC_via_transport :
+    (minimumWeakMenuCardinal = minimumDominatingCardinal ∧
+      minimumWeakMenuCardinalLittleO = minimumDominatingCardinal) ∧
+    (minimumNoCommonWeakCardinal = boundingNumber ∧
+      minimumNoCommonWeakCardinalLittleO = boundingNumber) := by
+  obtain ⟨hB, hL, hU, hUL⟩ := envelope_cardinal_spectra
+  exact ⟨⟨congrArg sInf hB, congrArg sInf hL⟩,
+    ⟨congrArg sInf hU, congrArg sInf hUL⟩⟩
+
+#print axioms theoremBC_via_transport
+
 end Erdos514.LengthPublication
