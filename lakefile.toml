@@ -1,6 +1,6 @@
 name = "Erdos514II"
 version = "0.1.0"
-defaultTargets = ["Erdos514", "DirectProof", "TauL15", "TauL15End", "Statement", "Challenge", "Solution", "EnvelopeForward", "EnvelopeWindows", "EnvelopeClassification", "EnvelopeCoding", "RelationalTransport", "EnvelopeSpectra"]
+defaultTargets = ["Erdos514", "DirectProof", "TauL15", "TauL15End", "Statement", "Challenge", "Solution", "EnvelopeForward", "EnvelopeWindows", "EnvelopeClassification", "EnvelopeCoding", "RelationalTransport", "EnvelopeSpectra", "EnvelopeTopology"]
 
 [leanOptions]
 autoImplicit = false
@@ -49,3 +49,6 @@ name = "RelationalTransport"
 
 [[lean_lib]]
 name = "EnvelopeSpectra"
+
+[[lean_lib]]
+name = "EnvelopeTopology"
