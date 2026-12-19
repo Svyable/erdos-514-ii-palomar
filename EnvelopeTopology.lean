@@ -98,7 +98,13 @@ theorem cutoff_shadow_collision :
     have hh := congrFun h 0
     omega
   · intro N
-    constructor <;> intro h <;> have hh := h N le_rfl <;> omega
+    constructor
+    · intro h
+      have hn : (1 : ℕ) ≤ 0 := h N (Nat.le_refl N)
+      omega
+    · intro h
+      have hn : (2 : ℕ) ≤ 0 := h N (Nat.le_refl N)
+      omega
 
 #print axioms tailDomination_comp
 #print axioms tailDomination_closed
