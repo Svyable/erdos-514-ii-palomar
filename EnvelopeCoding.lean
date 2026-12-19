@@ -68,4 +68,30 @@ theorem envelope_four_maps :
 
 #print axioms envelope_four_maps
 
+/-- Relational reduction: a pair of maps transports every successful witness. -/
+def EnvelopeReduction {A B C D : Type} (R : A → B → Prop)
+    (Q : C → D → Prop) : Prop :=
+  ∃ (p : A → C) (q : D → B), ∀ a d, Q (p a) d → R a (q d)
+
+def EventualDomination (g h : ℕ → ℕ) : Prop :=
+  ∀ᶠ n in atTop, g n ≤ h n
+
+def WeakBigORelation (f : EntireObject) (H : WeakObject) : Prop :=
+  BigOEnvelope H.val f.val
+
+def WeakLittleORelation (f : EntireObject) (H : WeakObject) : Prop :=
+  LittleOEnvelope H.val f.val
+
+theorem envelope_relational_equivalence :
+    EnvelopeReduction WeakBigORelation EventualDomination ∧
+    EnvelopeReduction EventualDomination WeakBigORelation ∧
+    EnvelopeReduction WeakLittleORelation EventualDomination ∧
+    EnvelopeReduction EventualDomination WeakLittleORelation := by
+  obtain ⟨T, S, F, W, hTS, hFW⟩ := envelope_four_maps
+  exact ⟨⟨T, S, fun f D h => bigOEnvelope_of_littleOEnvelope (hTS f D h)⟩,
+    ⟨F, W, hFW⟩, ⟨T, S, hTS⟩,
+    ⟨F, W, fun g H h => hFW g H (bigOEnvelope_of_littleOEnvelope h)⟩⟩
+
+#print axioms envelope_relational_equivalence
+
 end Erdos514.LengthPublication
