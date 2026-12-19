@@ -105,4 +105,41 @@ theorem cutoff_shadow_collision :
 #print axioms tailDomination_limit
 #print axioms cutoff_shadow_collision
 
+/-- Quantitative tail certificates: time and additive slack. -/
+def SlackTail (N s : ℕ) (f g : ℕ → ℕ) : Prop :=
+  ∀ n ≥ N, f n ≤ g n + s
+
+theorem slackTail_comp {N M s t : ℕ} {f g h : ℕ → ℕ}
+    (hf : SlackTail N s f g) (hg : SlackTail M t g h) :
+    SlackTail (max N M) (s + t) f h := by
+  intro n hn
+  have h1 := hf n ((le_max_left N M).trans hn)
+  have h2 := hg n ((le_max_right N M).trans hn)
+  omega
+
+/-- Even the full cutoff/slack profile against zero cannot distinguish
+a constant sequence from a periodically vanishing sequence. -/
+theorem slack_shadow_collision :
+    (fun _ : ℕ => 1) ≠ (fun n : ℕ => if n % 2 = 0 then 1 else 0) ∧
+    ∀ N s : ℕ,
+      SlackTail N s (fun _ => 1) (fun _ => 0) ↔
+      SlackTail N s (fun n => if n % 2 = 0 then 1 else 0) (fun _ => 0) := by
+  constructor
+  · intro h
+    have hh := congrFun h 1
+    simp at hh
+  · intro N s
+    constructor
+    · intro h n hn
+      have hs := h n hn
+      split <;> omega
+    · intro h n hn
+      have hs := h (2 * N) (by omega)
+      have he : (2 * N) % 2 = 0 := by omega
+      simp [he] at hs
+      omega
+
+#print axioms slackTail_comp
+#print axioms slack_shadow_collision
+
 end Erdos514.TopologicalShadow
