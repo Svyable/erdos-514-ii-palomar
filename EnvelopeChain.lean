@@ -38,4 +38,62 @@ theorem slackChain_factorization (costs : List (ℕ × ℕ)) (f h : ℕ → ℕ)
 
 #print axioms slackChain_factorization
 
+/-- Eliminate a shared internal witness with two incoming and two outgoing
+constraints. Every crossing pair must be retained. -/
+theorem slackSpider_two_by_two
+    (N M P Q s t a b : ℕ) (f g h k : ℕ → ℕ) :
+    (∃ x : ℕ → ℕ, SlackTail N s f x ∧ SlackTail M t g x ∧
+      SlackTail P a x h ∧ SlackTail Q b x k) ↔
+    SlackTail (max N P) (s + a) f h ∧
+    SlackTail (max N Q) (s + b) f k ∧
+    SlackTail (max M P) (t + a) g h ∧
+    SlackTail (max M Q) (t + b) g k := by
+  constructor
+  · rintro ⟨x, hf, hg, hh, hk⟩
+    exact ⟨slackTail_comp hf hh, slackTail_comp hf hk,
+      slackTail_comp hg hh, slackTail_comp hg hk⟩
+  · rintro ⟨hfh, hfk, hgh, hgk⟩
+    let x : ℕ → ℕ := fun n =>
+      max (if N ≤ n then f n - s else 0)
+          (if M ≤ n then g n - t else 0)
+    refine ⟨x, ?_, ?_, ?_, ?_⟩
+    · intro n hn
+      have hx : f n - s ≤ x n := by
+        dsimp [x]
+        rw [if_pos hn]
+        exact le_max_left _ _
+      omega
+    · intro n hn
+      have hx : g n - t ≤ x n := by
+        dsimp [x]
+        rw [if_pos hn]
+        exact le_max_right _ _
+      omega
+    · intro n hn
+      change max (if N ≤ n then f n - s else 0)
+        (if M ≤ n then g n - t else 0) ≤ h n + a
+      apply max_le
+      · split
+        · have hb := hfh n (max_le (by assumption) hn)
+          omega
+        · omega
+      · split
+        · have hb := hgh n (max_le (by assumption) hn)
+          omega
+        · omega
+    · intro n hn
+      change max (if N ≤ n then f n - s else 0)
+        (if M ≤ n then g n - t else 0) ≤ k n + b
+      apply max_le
+      · split
+        · have hb := hfk n (max_le (by assumption) hn)
+          omega
+        · omega
+      · split
+        · have hb := hgk n (max_le (by assumption) hn)
+          omega
+        · omega
+
+#print axioms slackSpider_two_by_two
+
 end Erdos514.TopologicalShadow
