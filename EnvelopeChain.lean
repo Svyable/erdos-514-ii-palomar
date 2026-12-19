@@ -96,4 +96,37 @@ theorem slackSpider_two_by_two
 
 #print axioms slackSpider_two_by_two
 
+/-- Exact elimination of one vertex with arbitrary finite incoming and
+outgoing families. Empty families are allowed. -/
+theorem slackSpider_finite {I J : Type} [Fintype I]
+    (N s : I → ℕ) (M t : J → ℕ)
+    (f : I → ℕ → ℕ) (h : J → ℕ → ℕ) :
+    (∃ x : ℕ → ℕ, (∀ i, SlackTail (N i) (s i) (f i) x) ∧
+      (∀ j, SlackTail (M j) (t j) x (h j))) ↔
+    ∀ i j, SlackTail (max (N i) (M j)) (s i + t j) (f i) (h j) := by
+  classical
+  constructor
+  · rintro ⟨x, hx, hy⟩ i j
+    exact slackTail_comp (hx i) (hy j)
+  · intro hb
+    let demand (i : I) (n : ℕ) := if N i ≤ n then f i n - s i else 0
+    let x (n : ℕ) := Finset.univ.sup (fun i : I => demand i n)
+    refine ⟨x, ?_, ?_⟩
+    · intro i n hn
+      have hx : demand i n ≤ x n := Finset.le_sup (f := fun i : I => demand i n)
+        (Finset.mem_univ i)
+      simp only [demand, if_pos hn] at hx
+      omega
+    · intro j n hn
+      change Finset.univ.sup (fun i : I => demand i n) ≤ h j n + t j
+      apply Finset.sup_le
+      intro i hi
+      by_cases hN : N i ≤ n
+      · have hh := hb i j n (max_le hN hn)
+        simp only [demand, if_pos hN]
+        omega
+      · simp [demand, hN]
+
+#print axioms slackSpider_finite
+
 end Erdos514.TopologicalShadow
