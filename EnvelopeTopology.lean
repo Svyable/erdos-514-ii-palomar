@@ -56,4 +56,53 @@ theorem domination_not_closed : ¬ IsClosed Domination := by
 #print axioms domination_eq_iUnion
 #print axioms domination_not_closed
 
+/-- Cutoff certificates compose by maximum, with no accumulated loss. -/
+theorem tailDomination_comp {f g h : ℕ → ℕ} {N M : ℕ}
+    (hf : (f, g) ∈ TailDomination N)
+    (hg : (g, h) ∈ TailDomination M) :
+    (f, h) ∈ TailDomination (max N M) := by
+  intro n hn
+  exact (hf n ((le_max_left N M).trans hn)).trans
+    (hg n ((le_max_right N M).trans hn))
+
+/-- Every fixed cutoff is a closed constraint in the product topology. -/
+theorem tailDomination_closed (N : ℕ) : IsClosed (TailDomination N) := by
+  have heq : TailDomination N =
+      ⋂ n : ℕ, ⋂ (_ : N ≤ n), {p : (ℕ → ℕ) × (ℕ → ℕ) | p.1 n ≤ p.2 n} := by
+    ext p
+    simp [TailDomination]
+  rw [heq]
+  apply isClosed_iInter
+  intro n
+  apply isClosed_iInter
+  intro hn
+  exact isClosed_le ((continuous_apply n).comp continuous_fst)
+    ((continuous_apply n).comp continuous_snd)
+
+/-- Uniformly bounded cutoff certificates survive limits. -/
+theorem tailDomination_limit {u : ℕ → (ℕ → ℕ) × (ℕ → ℕ)}
+    {p : (ℕ → ℕ) × (ℕ → ℕ)} {N : ℕ}
+    (hu : Tendsto u atTop (𝓝 p))
+    (hb : ∀ᶠ k in atTop, u k ∈ TailDomination N) :
+    p ∈ TailDomination N :=
+  (tailDomination_closed N).mem_of_tendsto hu hb
+
+/-- The zero-target shadow forgets all distinctions between positive constants. -/
+theorem cutoff_shadow_collision :
+    (fun _ : ℕ => (1 : ℕ)) ≠ (fun _ : ℕ => 2) ∧
+    ∀ N : ℕ,
+      (((fun _ : ℕ => 1), (fun _ : ℕ => 0)) ∈ TailDomination N ↔
+       ((fun _ : ℕ => 2), (fun _ : ℕ => 0)) ∈ TailDomination N) := by
+  constructor
+  · intro h
+    have hh := congrFun h 0
+    omega
+  · intro N
+    constructor <;> intro h <;> have hh := h N le_rfl <;> omega
+
+#print axioms tailDomination_comp
+#print axioms tailDomination_closed
+#print axioms tailDomination_limit
+#print axioms cutoff_shadow_collision
+
 end Erdos514.TopologicalShadow
