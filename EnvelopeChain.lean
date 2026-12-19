@@ -60,13 +60,13 @@ theorem slackSpider_two_by_two
     · intro n hn
       have hx : f n - s ≤ x n := by
         dsimp [x]
-        rw [if_pos hn]
+        rw [ite_eq_left hn]
         exact le_max_left _ _
       omega
     · intro n hn
       have hx : g n - t ≤ x n := by
         dsimp [x]
-        rw [if_pos hn]
+        rw [ite_eq_left hn]
         exact le_max_right _ _
       omega
     · intro n hn
@@ -115,7 +115,7 @@ theorem slackSpider_finite {I J : Type} [Fintype I]
     · intro i n hn
       have hx : demand i n ≤ x n := Finset.le_sup (f := fun i : I => demand i n)
         (Finset.mem_univ i)
-      simp only [demand, if_pos hn] at hx
+      simp only [demand, ite_eq_left hn] at hx
       omega
     · intro j n hn
       change Finset.univ.sup (fun i : I => demand i n) ≤ h j n + t j
@@ -123,7 +123,7 @@ theorem slackSpider_finite {I J : Type} [Fintype I]
       intro i hi
       by_cases hN : N i ≤ n
       · have hh := hb i j n (max_le hN hn)
-        simp only [demand, if_pos hN]
+        simp only [demand, ite_eq_left hN]
         omega
       · simp [demand, hN]
 
