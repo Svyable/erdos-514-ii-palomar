@@ -142,4 +142,45 @@ theorem slack_shadow_collision :
 #print axioms slackTail_comp
 #print axioms slack_shadow_collision
 
+/-- Exact elimination of the intermediate witness. Before the second
+cutoff the upper constraint is absent; afterwards the first constraint
+is either absent or follows from the combined certificate. -/
+theorem slackTail_factorization (N M s t : ℕ) (f h : ℕ → ℕ) :
+    SlackTail (max N M) (s + t) f h ↔
+      ∃ g : ℕ → ℕ, SlackTail N s f g ∧ SlackTail M t g h := by
+  constructor
+  · intro hf
+    refine ⟨fun n => if N ≤ n then f n - s else 0, ?_, ?_⟩
+    · intro n hn
+      simp only [if_pos hn]
+      omega
+    · intro n hn
+      by_cases hN : N ≤ n
+      · have hb := hf n (max_le hN hn)
+        simp only [if_pos hN]
+        omega
+      · simp [hN]
+  · rintro ⟨g, hg, hh⟩
+    exact slackTail_comp hg hh
+
+/-- Truncated subtraction is the least pointwise witness satisfying
+the first tail constraint. -/
+theorem slackTail_least_witness (N s : ℕ) (f g : ℕ → ℕ) :
+    SlackTail N s f g ↔
+      ∀ n, (if N ≤ n then f n - s else 0) ≤ g n := by
+  constructor
+  · intro hf n
+    by_cases hn : N ≤ n
+    · have hb := hf n hn
+      simp only [if_pos hn]
+      omega
+    · simp [hn]
+  · intro hg n hn
+    have hb := hg n
+    simp only [if_pos hn] at hb
+    omega
+
+#print axioms slackTail_factorization
+#print axioms slackTail_least_witness
+
 end Erdos514.TopologicalShadow
