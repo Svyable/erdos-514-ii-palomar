@@ -98,7 +98,13 @@ theorem cutoff_shadow_collision :
     have hh := congrFun h 0
     omega
   · intro N
-    constructor <;> intro h <;> have hh := h N le_rfl <;> omega
+    constructor
+    · intro h
+      have hn : (1 : ℕ) ≤ 0 := h N (Nat.le_refl N)
+      omega
+    · intro h
+      have hn : (2 : ℕ) ≤ 0 := h N (Nat.le_refl N)
+      omega
 
 #print axioms tailDomination_comp
 #print axioms tailDomination_closed
@@ -132,11 +138,15 @@ theorem slack_shadow_collision :
     constructor
     · intro h n hn
       have hs := h n hn
+      change 1 ≤ 0 + s at hs
+      change (if n % 2 = 0 then 1 else 0) ≤ 0 + s
       split <;> omega
     · intro h n hn
       have hs := h (2 * N) (by omega)
+      change (if (2 * N) % 2 = 0 then 1 else 0) ≤ 0 + s at hs
       have he : (2 * N) % 2 = 0 := by omega
       simp [he] at hs
+      change 1 ≤ 0 + s
       omega
 
 #print axioms slackTail_comp
@@ -152,12 +162,12 @@ theorem slackTail_factorization (N M s t : ℕ) (f h : ℕ → ℕ) :
   · intro hf
     refine ⟨fun n => if N ≤ n then f n - s else 0, ?_, ?_⟩
     · intro n hn
-      simp only [if_pos hn]
+      simp only [ite_eq_left hn]
       omega
     · intro n hn
       by_cases hN : N ≤ n
       · have hb := hf n (max_le hN hn)
-        simp only [if_pos hN]
+        simp only [ite_eq_left hN]
         omega
       · simp [hN]
   · rintro ⟨g, hg, hh⟩
@@ -172,12 +182,12 @@ theorem slackTail_least_witness (N s : ℕ) (f g : ℕ → ℕ) :
   · intro hf n
     by_cases hn : N ≤ n
     · have hb := hf n hn
-      simp only [if_pos hn]
+      simp only [ite_eq_left hn]
       omega
     · simp [hn]
   · intro hg n hn
     have hb := hg n
-    simp only [if_pos hn] at hb
+    simp only [ite_eq_left hn] at hb
     omega
 
 #print axioms slackTail_factorization
