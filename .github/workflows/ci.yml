@@ -130,6 +130,46 @@ jobs:
             exit 1
           fi
 
+  recursive-envelope:
+    name: Replay exact-head finite slack spider
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build the research file directly and audit its declarations
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          echo "REPLAY_HEAD=$EXPECTED_HEAD"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          lean -DwarningAsError=true research/recursive-envelope/FiniteSlackSpider.lean | tee "$RUNNER_TEMP/spider-axioms.txt"
+          python3 - "$RUNNER_TEMP/spider-axioms.txt" <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          log = pathlib.Path(sys.argv[1]).read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in ("spiderNeed_least", "slackSpider_finite", "spider_omitted_crossing_control"):
+              decl = f"Erdos514.RecursiveEnvelope.{name}"
+              match = re.search(rf"^'{re.escape(decl)}' depends on axioms: \[([^\]]*)\]", log, re.M)
+              if match:
+                  used = {item.strip() for item in match[1].split(",") if item.strip()}
+                  if not used <= allowed:
+                      sys.exit(f"{decl}: unexpected axioms {sorted(used - allowed)}")
+              elif f"'{decl}' does not depend on any axioms" not in log:
+                  sys.exit(f"missing axiom report: {decl}")
+          print("FINITE_SLACK_SPIDER_REPLAY_PASS")
+          PY
+
   comparator:
     name: Check statement against solution
     runs-on: ubuntu-latest
