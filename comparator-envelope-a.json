@@ -1,0 +1,24 @@
+{
+  "challenge_module": "EnvelopeChallenge",
+  "solution_module": "EnvelopeClassification",
+  "definition_names": [
+    "Erdos514.LengthPublication.Escape",
+    "Erdos514.LengthPublication.UnitSpeed",
+    "Erdos514.LengthPublication.CircleMaximum",
+    "Erdos514.LengthPublication.TotalDiskLength",
+    "Erdos514.LengthPublication.EnvelopePositive",
+    "Erdos514.LengthPublication.PowerLowerBound",
+    "Erdos514.LengthPublication.UniversalBigO",
+    "Erdos514.LengthPublication.UniversalLittleO",
+    "Erdos514.LengthPublication.LogPowerLowerBound"
+  ],
+  "theorem_names": [
+    "Erdos514.LengthPublication.theoremA"
+  ],
+  "enable_nanoda": true,
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
